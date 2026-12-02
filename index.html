@@ -1,1 +1,52 @@
-<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#092b63"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><title>APEX PREPRATION ACADEMY</title></head><body><header><b class="logo">A</b><div><strong>APEX PREPRATION ACADEMY</strong><small>KUMAR ANKUR SIR</small></div></header><main id="app"></main><nav id="nav" hidden><button data-tab="home">⌂<small>Home</small></button><button data-tab="courses">▤<small>Courses</small></button><button data-tab="tests">☑<small>Tests</small></button><button data-tab="results">▥<small>Results</small></button><button data-tab="profile">●<small>Profile</small></button></nav><div id="toast"></div><script src="app.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#092b63">
+  <meta name="description" content="APEX PREPRATION ACADEMY - Online Railway Exam Coaching by Kumar Ankur Sir">
+
+  <title>APEX PREPRATION ACADEMY</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+  <header>
+    <b class="logo">A</b>
+    <div>
+      <strong>APEX PREPRATION ACADEMY</strong>
+      <small>KUMAR ANKUR SIR</small>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <nav id="nav" hidden>
+    <button data-tab="home">⌂<small>Home</small></button>
+    <button data-tab="courses">▤<small>Courses</small></button>
+    <button data-tab="tests">☑<small>Tests</small></button>
+    <button data-tab="results">▥<small>Results</small></button>
+    <button data-tab="profile">●<small>Profile</small></button>
+  </nav>
+
+  <div id="toast"></div>
+
+  <script src="./app.js"></script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js")
+          .catch(function (error) {
+            console.log("Service Worker Error:", error);
+          });
+      });
+    }
+  </script>
+</body>
+</html>
