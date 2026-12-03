@@ -1,11 +1,11 @@
 
 /* APEX PREPRATION ACADEMY
-   Student Registration + Email/Password Login
+   Complete Student App
    KUMAR ANKUR SIR
 */
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAq8t5ggyhLIwIxSwbBezXJ_KW-h2OLvm8",
+  apiKey: "AIzaSyAq8t5ggyhLIwIxSwbBezXJ_K-wH2OLvm8",
   authDomain: "apex-prepration-academy.firebaseapp.com",
   projectId: "apex-prepration-academy",
   storageBucket: "apex-prepration-academy.firebasestorage.app",
@@ -13,76 +13,74 @@ const firebaseConfig = {
   appId: "1:597588157460:web:455442567336f36faab301"
 };
 
-if (!firebase.apps.length) {
-  firebase.initializeApp(firebaseConfig);
-}
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 
 const auth = firebase.auth();
 const db = firebase.firestore();
 
 const $ = s => document.querySelector(s);
-const key = 'apex_demo_v1';
+const key = "apex_demo_v1";
 
 const seed = {
   user: null,
-  tab: 'home',
+  tab: "home",
   results: [],
   courses: [
-    ['Railway GK + GS Foundation','All Railway Exams','बेसिक से एडवांस GK और GS',0],
-    ['RRB ALP Complete Batch','RRB ALP','Physics, Maths, Reasoning और Technical',999],
-    ['RRB NTPC Preparation','RRB NTPC','CBT की सम्पूर्ण तैयारी',799],
-    ['Group D Practice Course','Railway Group D','GK, Science, Maths और Reasoning',499],
-    ['Current Affairs Monthly','All Exams','मासिक करंट अफेयर्स',199],
-    ['Basic Science Notes','All Exams','Physics, Chemistry और Biology',0]
+    ["Railway GK + GS Foundation","All Railway Exams","बेसिक से एडवांस GK और GS",0],
+    ["RRB ALP Complete Batch","RRB ALP","Physics, Maths, Reasoning और Technical",999],
+    ["RRB NTPC Preparation","RRB NTPC","CBT की सम्पूर्ण तैयारी",799],
+    ["Group D Practice Course","Railway Group D","GK, Science, Maths और Reasoning",499],
+    ["Current Affairs Monthly","All Exams","मासिक करंट अफेयर्स",199],
+    ["Basic Science Notes","All Exams","Physics, Chemistry और Biology",0]
   ],
   qs: [
-    ['भारतीय संविधान कब लागू हुआ?',['15 अगस्त 1947','26 जनवरी 1950','26 नवंबर 1949','2 अक्टूबर 1950'],1],
-    ['भारत की पहली passenger train किन स्थानों के बीच चली?',['दिल्ली–आगरा','मुंबई–ठाणे','हावड़ा–पटना','चेन्नई–मैसूर'],1],
-    ['बल की SI इकाई क्या है?',['जूल','वाट','न्यूटन','पास्कल'],2],
-    ['रक्त को पंप कौन करता है?',['फेफड़े','हृदय','यकृत','गुर्दे'],1],
-    ['सौरमंडल का सबसे बड़ा ग्रह?',['पृथ्वी','मंगल','शनि','बृहस्पति'],3]
+    ["भारतीय संविधान कब लागू हुआ?",["15 अगस्त 1947","26 जनवरी 1950","26 नवंबर 1949","2 अक्टूबर 1950"],1],
+    ["भारत की पहली passenger train किन स्थानों के बीच चली?",["दिल्ली–आगरा","मुंबई–ठाणे","हावड़ा–पटना","चेन्नई–मैसूर"],1],
+    ["बल की SI इकाई क्या है?",["जूल","वाट","न्यूटन","पास्कल"],2],
+    ["रक्त को पंप कौन करता है?",["फेफड़े","हृदय","यकृत","गुर्दे"],1],
+    ["सौरमंडल का सबसे बड़ा ग्रह?",["पृथ्वी","मंगल","शनि","बृहस्पति"],3]
   ],
   extra: []
 };
 
 let saved = {};
 try {
-  saved = JSON.parse(localStorage.getItem(key) || '{}') || {};
+  saved = JSON.parse(localStorage.getItem(key) || "{}") || {};
 } catch(e) {}
 
-let s = {...seed,...saved,user:null};
+let s = {...seed, ...saved, user:null};
 let quiz = null;
 let timer = null;
-let authReady = false;
 let busy = false;
+let registrationInProgress = false;
 
 function save() {
-  localStorage.setItem(key,JSON.stringify({...s,user:null}));
+  localStorage.setItem(key, JSON.stringify({...s, user:null}));
 }
 
 function toast(message) {
-  const el = $('#toast');
+  const el = $("#toast");
   if (!el) {
     alert(message);
     return;
   }
   el.textContent = message;
-  el.style.display = 'block';
-  setTimeout(()=>el.style.display='none',3500);
+  el.style.display = "block";
+  setTimeout(() => el.style.display = "none", 3500);
 }
 
 function esc(x) {
-  return String(x ?? '').replace(/[&<>"']/g,c=>({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
+  return String(x ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   }[c]));
 }
 
 function courses() {
-  return [...s.courses,...s.extra];
+  return [...s.courses, ...s.extra];
 }
 
 function go(tab) {
@@ -92,12 +90,12 @@ function go(tab) {
 }
 
 function render() {
-  const nav = $('#nav');
+  const nav = $("#nav");
   if (nav) nav.hidden = !s.user;
 
-  document.querySelectorAll('[data-tab]').forEach(b=>{
-    b.classList.toggle('active',b.dataset.tab===s.tab);
-    b.onclick=()=>go(b.dataset.tab);
+  document.querySelectorAll("[data-tab]").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === s.tab);
+    b.onclick = () => go(b.dataset.tab);
   });
 
   if (!s.user) {
@@ -117,7 +115,7 @@ function render() {
 /* LOGIN + REGISTRATION */
 
 function login() {
-  const app = $('#app');
+  const app = $("#app");
   if (!app) return;
 
   app.innerHTML = `
@@ -133,15 +131,12 @@ function login() {
 
       <div id="loginForm">
         <label>Email ID</label>
-        <input id="loginEmail" type="email"
-          placeholder="अपना Email लिखें">
+        <input id="loginEmail" type="email" placeholder="अपना Email लिखें">
 
         <label>Password</label>
-        <input id="loginPassword" type="password"
-          placeholder="अपना Password लिखें">
+        <input id="loginPassword" type="password" placeholder="अपना Password लिखें">
 
-        <button class="primary" id="loginBtn"
-          style="width:100%;margin-top:15px">
+        <button class="primary" id="loginBtn" style="width:100%;margin-top:15px">
           Login
         </button>
 
@@ -160,13 +155,11 @@ function login() {
         <input id="regName" placeholder="अपना पूरा नाम">
 
         <label>मोबाइल नंबर *</label>
-        <input id="regMobile" type="tel"
-          inputmode="numeric" maxlength="10"
-          placeholder="10 अंकों का मोबाइल नंबर">
+        <input id="regMobile" type="tel" inputmode="numeric"
+          maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
 
         <label>Email ID *</label>
-        <input id="regEmail" type="email"
-          placeholder="अपना Email लिखें">
+        <input id="regEmail" type="email" placeholder="अपना Email लिखें">
 
         <label>राज्य *</label>
         <input id="regState" placeholder="अपना राज्य लिखें">
@@ -183,28 +176,14 @@ function login() {
           <option>Other Exams</option>
         </select>
 
-        <label>कोर्स / बैच</label>
-        <select id="regCourse">
-          <option value="">कोर्स चुनें</option>
-          <option>Railway GK + GS Foundation</option>
-          <option>RRB ALP Complete Batch</option>
-          <option>RRB NTPC Preparation</option>
-          <option>Group D Practice Course</option>
-          <option>Current Affairs Monthly</option>
-          <option>Basic Science Notes</option>
-        </select>
-
         <label>Password *</label>
-        <input id="regPassword" type="password"
-          placeholder="कम से कम 6 अक्षर">
+        <input id="regPassword" type="password" placeholder="कम से कम 6 अक्षर">
 
         <label>Confirm Password *</label>
-        <input id="regConfirm" type="password"
-          placeholder="Password दोबारा लिखें">
+        <input id="regConfirm" type="password" placeholder="Password दोबारा लिखें">
 
-        <button class="primary" id="registerBtn"
-          style="width:100%;margin-top:15px">
-          Create Account
+        <button class="primary" id="registerBtn" style="width:100%;margin-top:15px">
+          Register Now
         </button>
 
         <p style="text-align:center;margin-top:15px">
@@ -219,65 +198,71 @@ function login() {
     </div>
   `;
 
-  $('#showRegister').onclick = e=>{
+  $("#showRegister").onclick = e => {
     e.preventDefault();
-    $('#loginForm').hidden = true;
-    $('#registerForm').hidden = false;
-    $('#authTitle').textContent = 'Student Registration';
+    $("#loginForm").hidden = true;
+    $("#registerForm").hidden = false;
+    $("#authTitle").textContent = "Student Registration";
   };
 
-  $('#showLogin').onclick = e=>{
+  $("#showLogin").onclick = e => {
     e.preventDefault();
-    $('#registerForm').hidden = true;
-    $('#loginForm').hidden = false;
-    $('#authTitle').textContent = 'Student Login';
+    $("#registerForm").hidden = true;
+    $("#loginForm").hidden = false;
+    $("#authTitle").textContent = "Student Login";
   };
 
-  $('#registerBtn').onclick = registerStudent;
-  $('#loginBtn').onclick = loginStudent;
-  $('#forgotPassword').onclick = resetPassword;
+  $("#registerBtn").onclick = registerStudent;
+  $("#loginBtn").onclick = loginStudent;
+  $("#forgotPassword").onclick = resetPassword;
 }
+
+/* REGISTER STUDENT */
 
 async function registerStudent() {
   if (busy) return;
 
-  const name = $('#regName').value.trim();
-  const mobile = $('#regMobile').value.trim();
-  const email = $('#regEmail').value.trim().toLowerCase();
-  const state = $('#regState').value.trim();
-  const exam = $('#regExam').value;
-  const course = $('#regCourse').value;
-  const password = $('#regPassword').value;
-  const confirm = $('#regConfirm').value;
+  const name = $("#regName").value.trim();
+  const mobile = $("#regMobile").value.trim();
+  const email = $("#regEmail").value.trim().toLowerCase();
+  const state = $("#regState").value.trim();
+  const exam = $("#regExam").value;
+  const password = $("#regPassword").value;
+  const confirm = $("#regConfirm").value;
 
   if (!name || !mobile || !email || !state || !exam || !password || !confirm) {
-    return toast('सभी जरूरी जानकारी भरें।');
+    return toast("सभी जरूरी जानकारी भरें।");
   }
 
   if (!/^[0-9]{10}$/.test(mobile)) {
-    return toast('सही 10 अंकों का मोबाइल नंबर भरें।');
+    return toast("सही 10 अंकों का मोबाइल नंबर भरें।");
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return toast('सही Email ID भरें।');
+    return toast("सही Email ID भरें।");
   }
 
   if (password.length < 6) {
-    return toast('Password कम से कम 6 अक्षर का होना चाहिए।');
+    return toast("Password कम से कम 6 अक्षर का होना चाहिए।");
   }
 
   if (password !== confirm) {
-    return toast('दोनों Password एक जैसे नहीं हैं।');
+    return toast("दोनों Password एक जैसे नहीं हैं।");
   }
 
   busy = true;
-  const btn = $('#registerBtn');
+  registrationInProgress = true;
+
+  const btn = $("#registerBtn");
   btn.disabled = true;
-  btn.textContent = 'Account बनाया जा रहा है...';
+  btn.textContent = "Account बनाया जा रहा है...";
+
+  let accountCreated = false;
 
   try {
-    const result = await auth.createUserWithEmailAndPassword(email,password);
+    const result = await auth.createUserWithEmailAndPassword(email, password);
     const user = result.user;
+    accountCreated = true;
 
     const studentData = {
       uid: user.uid,
@@ -286,12 +271,11 @@ async function registerStudent() {
       email,
       state,
       exam,
-      course,
-      role: 'student',
+      role: "student",
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     };
 
-    await db.collection('students').doc(user.uid).set(studentData);
+    await db.collection("students").doc(user.uid).set(studentData);
 
     s.user = {
       uid: user.uid,
@@ -299,112 +283,134 @@ async function registerStudent() {
       p: mobile,
       email,
       state,
-      exam,
-      course
+      exam
     };
 
-    s.tab = 'home';
+    s.tab = "home";
     save();
-    toast('Registration सफल हुआ!');
     render();
+    toast("Registration सफल हुआ! आपका Dashboard तैयार है।");
 
   } catch(e) {
     console.error(e);
+
+    if (accountCreated && auth.currentUser) {
+      try {
+        await auth.signOut();
+      } catch(signOutError) {
+        console.error(signOutError);
+      }
+    }
+
     toast(firebaseError(e));
+
   } finally {
+    registrationInProgress = false;
     busy = false;
-    const b = $('#registerBtn');
+
+    const b = $("#registerBtn");
     if (b) {
       b.disabled = false;
-      b.textContent = 'Create Account';
+      b.textContent = "Register Now";
     }
   }
 }
+
+/* LOGIN STUDENT */
 
 async function loginStudent() {
   if (busy) return;
 
-  const email = $('#loginEmail').value.trim().toLowerCase();
-  const password = $('#loginPassword').value;
+  const email = $("#loginEmail").value.trim().toLowerCase();
+  const password = $("#loginPassword").value;
 
   if (!email || !password) {
-    return toast('Email और Password भरें।');
+    return toast("Email और Password भरें।");
   }
 
   busy = true;
-  const btn = $('#loginBtn');
+
+  const btn = $("#loginBtn");
   btn.disabled = true;
-  btn.textContent = 'Login हो रहा है...';
+  btn.textContent = "Login हो रहा है...";
 
   try {
-    await auth.signInWithEmailAndPassword(email,password);
-    toast('Login सफल हुआ!');
+    await auth.signInWithEmailAndPassword(email, password);
+    toast("Login सफल हुआ!");
 
   } catch(e) {
     console.error(e);
     toast(firebaseError(e));
+
   } finally {
     busy = false;
-    const b = $('#loginBtn');
+
+    const b = $("#loginBtn");
     if (b) {
       b.disabled = false;
-      b.textContent = 'Login';
+      b.textContent = "Login";
     }
   }
 }
 
+/* FORGOT PASSWORD */
+
 async function resetPassword(e) {
   e.preventDefault();
 
-  const email = $('#loginEmail').value.trim().toLowerCase();
+  const email = $("#loginEmail").value.trim().toLowerCase();
 
   if (!email) {
-    return toast('पहले अपना Email ID भरें।');
+    return toast("पहले अपना Email ID भरें।");
   }
 
   try {
     await auth.sendPasswordResetEmail(email);
-    toast('Password reset link आपके Email पर भेज दिया गया है।');
+    toast("Password reset link आपके Email पर भेज दिया गया है।");
   } catch(err) {
     console.error(err);
     toast(firebaseError(err));
   }
 }
 
+/* FIREBASE ERROR MESSAGES */
+
 function firebaseError(e) {
-  const code = e.code || '';
+  const code = e.code || "";
 
   const messages = {
-    'auth/email-already-in-use':'इस Email से पहले ही अकाउंट बना हुआ है।',
-    'auth/invalid-email':'Email ID सही नहीं है।',
-    'auth/weak-password':'Password कमजोर है। कम से कम 6 अक्षर रखें।',
-    'auth/user-not-found':'इस Email से कोई अकाउंट नहीं मिला।',
-    'auth/wrong-password':'Password गलत है।',
-    'auth/invalid-credential':'Email या Password गलत है।',
-    'auth/network-request-failed':'Internet कनेक्शन चेक करें।',
-    'auth/too-many-requests':'बहुत बार कोशिश हुई है। थोड़ी देर बाद प्रयास करें।',
-    'permission-denied':'Firestore अनुमति नहीं मिली। Security Rules चेक करें।'
+    "auth/email-already-in-use":"इस Email से पहले ही अकाउंट बना हुआ है।",
+    "auth/invalid-email":"Email ID सही नहीं है।",
+    "auth/weak-password":"Password कमजोर है। कम से कम 6 अक्षर रखें।",
+    "auth/user-not-found":"इस Email से कोई अकाउंट नहीं मिला।",
+    "auth/wrong-password":"Password गलत है।",
+    "auth/invalid-credential":"Email या Password गलत है।",
+    "auth/network-request-failed":"Internet कनेक्शन चेक करें।",
+    "auth/too-many-requests":"बहुत बार कोशिश हुई है। थोड़ी देर बाद प्रयास करें।",
+    "permission-denied":"Firestore अनुमति नहीं मिली। Security Rules चेक करें।"
   };
 
-  return messages[code] || ('समस्या: ' + (e.message || code));
+  return messages[code] || ("समस्या: " + (e.message || code));
 }
 
 /* AUTH SESSION */
 
-auth.onAuthStateChanged(async user=>{
+auth.onAuthStateChanged(async user => {
+  // Registration के दौरान Profile document बनने तक इंतजार करें।
+  if (registrationInProgress) return;
+
   if (!user) {
     s.user = null;
-    s.tab = 'home';
-    authReady = true;
+    s.tab = "home";
     render();
     return;
   }
 
   try {
-    const doc = await db.collection('students').doc(user.uid).get();
+    const doc = await db.collection("students").doc(user.uid).get();
 
     if (!doc.exists) {
-      toast('विद्यार्थी Profile नहीं मिली।');
+      toast("विद्यार्थी Profile नहीं मिली।");
       await auth.signOut();
       return;
     }
@@ -413,31 +419,27 @@ auth.onAuthStateChanged(async user=>{
 
     s.user = {
       uid: user.uid,
-      n: d.name || 'Student',
-      p: d.mobile || '',
-      email: d.email || user.email || '',
-      state: d.state || '',
-      exam: d.exam || '',
-      course: d.course || ''
+      n: d.name || "Student",
+      p: d.mobile || "",
+      email: d.email || user.email || "",
+      state: d.state || "",
+      exam: d.exam || ""
     };
 
-    s.tab = 'home';
+    s.tab = "home";
     save();
-    authReady = true;
     render();
 
   } catch(e) {
     console.error(e);
-    toast('Profile लोड नहीं हुई: ' + e.message);
-    authReady = true;
-    render();
+    toast("Profile लोड नहीं हुई: " + e.message);
   }
 });
 
-/* HOME */
+/* HOME DASHBOARD */
 
 function home() {
-  $('#app').innerHTML = `
+  $("#app").innerHTML = `
     <section class="hero">
       <small>APEX PREPRATION ACADEMY</small>
       <h1>नमस्ते, ${esc(s.user.n)}!</h1>
@@ -446,53 +448,57 @@ function home() {
     </section>
 
     <div class="grid">
-      <div class="card" onclick="go('courses')">📚 <b>Courses</b><small>Free + Paid</small></div>
-      <div class="card" onclick="go('tests')">📝 <b>Mock Tests</b><small>Practice Online</small></div>
-      <div class="card" onclick="go('results')">🏆 <b>Results</b></div>
-      <div class="card" onclick="go('profile')">👤 <b>Profile</b></div>
+      <div class="card" onclick="go('courses')">
+        📚 <b>Courses</b><small>Free + Paid</small>
+      </div>
+      <div class="card" onclick="go('tests')">
+        📝 <b>Mock Tests</b><small>Practice Online</small>
+      </div>
+      <div class="card" onclick="go('results')">
+        🏆 <b>Results</b>
+      </div>
+      <div class="card" onclick="go('profile')">
+        👤 <b>Profile</b>
+      </div>
     </div>
 
     <h2>Exam Categories</h2>
-    ${['RRB ALP','RRB NTPC','Railway Group D','RRB Technician','RPF Constable','Other Exams']
-      .map(x=>`<div class="card">🚆 ${x}</div>`).join('')}
+    ${["RRB ALP","RRB NTPC","Railway Group D","RRB Technician","RPF Constable","Other Exams"]
+      .map(x => `<div class="card">🚆 ${x}</div>`).join("")}
   `;
 }
 
 /* COURSES */
 
 function coursePage() {
-  $('#app').innerHTML =
-    '<h2>Courses & Study Material</h2><p class="muted">Free + Paid दोनों कोर्स</p>' +
-    courses().map((c,i)=>`
+  $("#app").innerHTML =
+    '<h2>Courses & Study Material</h2><p class="muted">Free + Paid Courses</p>' +
+    courses().map((c,i) => `
       <div class="card">
         <div class="row">
           <b>${esc(c[0])}</b>
-          <span class="pill">${c[3]?'PAID':'FREE'}</span>
+          <span class="pill">${c[3] ? "PAID" : "FREE"}</span>
         </div>
         <p class="muted">${esc(c[1])} • ${esc(c[2])}</p>
         <div class="row">
-          <b>${c[3]?'₹'+c[3]:'Free'}</b>
+          <b>${c[3] ? "₹" + c[3] : "Free"}</b>
           <button class="soft" onclick="buy(${i})">
-            ${c[3]?'Buy Course':'Open Course'}
+            ${c[3] ? "View Course" : "Open Course"}
           </button>
         </div>
       </div>
-    `).join('');
+    `).join("");
 }
 
 function buy(i) {
   const c = courses()[i];
 
-  if (!c[3]) {
-    return toast('Course content अगली update में upload होगा।');
-  }
-
-  $('#app').innerHTML = `
+  $("#app").innerHTML = `
     <div class="card">
       <h2>${esc(c[0])}</h2>
-      <h2>Fee ₹${c[3]}</h2>
-      <p class="muted">Payment अभी activate नहीं है।</p>
-      <button class="soft" onclick="coursePage()">Back</button>
+      <h3>${c[3] ? "Fee ₹" + c[3] : "Free Course"}</h3>
+      <p class="muted">Course content अभी upload होना बाकी है।</p>
+      <button class="soft" onclick="go('courses')">Back to Courses</button>
     </div>
   `;
 }
@@ -500,63 +506,68 @@ function buy(i) {
 /* MOCK TESTS */
 
 function tests() {
-  $('#app').innerHTML = '<h2>Online Mock Tests</h2>' +
-    ['RRB ALP','RRB NTPC','Railway Group D','RRB Technician','RPF Constable','Other Exams']
-    .map(x=>`
-      <div class="card row">
-        <b>${x}<small style="display:block">5 Questions • 5 Minutes</small></b>
-        <button class="primary" onclick="start('${x}')">Start</button>
-      </div>
-    `).join('');
+  $("#app").innerHTML = '<h2>Online Mock Tests</h2>' +
+    ["RRB ALP","RRB NTPC","Railway Group D","RRB Technician","RPF Constable","Other Exams"]
+      .map(x => `
+        <div class="card row">
+          <b>${x}<small style="display:block">5 Questions • 5 Minutes</small></b>
+          <button class="primary" onclick="start('${x}')">Start</button>
+        </div>
+      `).join("");
 }
 
 function start(exam) {
-  quiz = {exam,i:0,a:{},left:300};
+  quiz = {exam, i:0, a:{}, left:300};
   drawQuiz();
+
   clearInterval(timer);
 
-  timer = setInterval(()=>{
+  timer = setInterval(() => {
     if (!quiz) return;
     quiz.left--;
 
-    const t = $('#tm');
+    const t = $("#tm");
     if (t) t.textContent = fmt(quiz.left);
 
     if (quiz.left <= 0) finish();
-  },1000);
+  }, 1000);
 }
 
 function fmt(n) {
-  return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+  return Math.floor(n/60) + ":" + String(n%60).padStart(2,"0");
 }
 
 function drawQuiz() {
   const q = s.qs[quiz.i];
 
-  $('#app').innerHTML = `
+  $("#app").innerHTML = `
     <div class="row">
       <b>${esc(quiz.exam)}</b>
       <b id="tm">${fmt(quiz.left)}</b>
     </div>
+
     <div class="bar">
       <span style="width:${(quiz.i+1)/s.qs.length*100}%"></span>
     </div>
+
     <p class="muted">Question ${quiz.i+1}/${s.qs.length}</p>
+
     <div class="card">
       <h2>${esc(q[0])}</h2>
-      ${q[1].map((o,j)=>`
-        <button class="option ${quiz.a[quiz.i]===j?'sel':''}"
+      ${q[1].map((o,j) => `
+        <button class="option ${quiz.a[quiz.i]===j ? "sel" : ""}"
           onclick="pick(${j})">
-          ${'ABCD'[j]}. ${esc(o)}
+          ${"ABCD"[j]}. ${esc(o)}
         </button>
-      `).join('')}
+      `).join("")}
     </div>
+
     <div class="row">
-      <button class="soft" onclick="prev()" ${quiz.i===0?'disabled':''}>
+      <button class="soft" onclick="prev()" ${quiz.i===0 ? "disabled" : ""}>
         Previous
       </button>
       <button class="primary" onclick="next()">
-        ${quiz.i===s.qs.length-1?'Submit':'Next'}
+        ${quiz.i===s.qs.length-1 ? "Submit" : "Next"}
       </button>
     </div>
   `;
@@ -589,43 +600,44 @@ function finish() {
   clearInterval(timer);
 
   const score = s.qs.reduce(
-    (a,q,i)=>a+(quiz.a[i]===q[2]?1:0),0
+    (a,q,i) => a + (quiz.a[i] === q[2] ? 1 : 0), 0
   );
 
   s.results.unshift({
-    exam:quiz.exam,
+    exam: quiz.exam,
     score,
-    total:s.qs.length,
-    date:new Date().toLocaleString('hi-IN')
+    total: s.qs.length,
+    date: new Date().toLocaleString("hi-IN")
   });
 
   quiz = null;
   save();
-  go('results');
+  go("results");
 }
 
 /* RESULTS */
 
 function results() {
-  $('#app').innerHTML = '<h2>My Results</h2>' +
+  $("#app").innerHTML = '<h2>My Results</h2>' +
     (s.results.length
-      ? s.results.map(r=>`
-        <div class="card row">
-          <div>
-            <b>${esc(r.exam)}</b>
-            <small style="display:block">${esc(r.date)}</small>
+      ? s.results.map(r => `
+          <div class="card row">
+            <div>
+              <b>${esc(r.exam)}</b>
+              <small style="display:block">${esc(r.date)}</small>
+            </div>
+            <b>${r.score}/${r.total}</b>
           </div>
-          <b>${r.score}/${r.total}</b>
-        </div>
-      `).join('')
+        `).join("")
       : '<div class="card">अभी कोई रिजल्ट नहीं। Mock Test देकर शुरुआत करें।</div>');
 }
 
 /* STUDENT PROFILE */
 
 function profile() {
-  $('#app').innerHTML = `
+  $("#app").innerHTML = `
     <h2>Student Profile</h2>
+
     <div class="card">
       <div class="logo" style="display:inline-block">A</div>
       <h2>${esc(s.user.n)}</h2>
@@ -633,7 +645,6 @@ function profile() {
       <p><b>Email:</b> ${esc(s.user.email)}</p>
       <p><b>State:</b> ${esc(s.user.state)}</p>
       <p><b>Exam:</b> ${esc(s.user.exam)}</p>
-      <p><b>Course:</b> ${esc(s.user.course || 'Not selected')}</p>
       <span class="pill">Student</span>
     </div>
 
@@ -643,10 +654,15 @@ function profile() {
   `;
 }
 
+/* LOGOUT */
+
 async function logout() {
   try {
     await auth.signOut();
-    toast('Logout सफल हुआ।');
+    s.user = null;
+    s.tab = "home";
+    render();
+    toast("Logout सफल हुआ।");
   } catch(e) {
     toast(firebaseError(e));
   }
@@ -654,10 +670,10 @@ async function logout() {
 
 /* SERVICE WORKER */
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./sw.js').catch(e=>{
-      console.log('Service Worker:',e);
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(e => {
+      console.log("Service Worker:", e);
     });
   });
 }
