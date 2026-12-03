@@ -5,12 +5,13 @@
 */
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAq8t5ggyhLIwIxSwbBezXJ_K-wH2OLvm8",
+  apiKey: "AIzaSyAq8t5ggyhLIwIxSwbBezXJ_KW-h2OLvm8",
   authDomain: "apex-prepration-academy.firebaseapp.com",
   projectId: "apex-prepration-academy",
   storageBucket: "apex-prepration-academy.firebasestorage.app",
   messagingSenderId: "597588157460",
-  appId: "1:597588157460:web:455442567336f36faab301"
+  appId: "1:597588157460:web:455442567336f36faab301",
+  measurementId: "G-H2D097ZX8V"
 };
 
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
