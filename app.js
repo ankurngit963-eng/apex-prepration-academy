@@ -3,9 +3,9 @@
    Complete Student App
    KUMAR ANKUR SIR
 */
-
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-apiKey: "AIzaSyAq8t5ggyhLIwIxSwbBezXJ_KW-h2OLvm8",
+  apiKey: "AIzaSyAq8t5ggyhLIwIxSwbBezXJ_KW-h2OLvm8",
   authDomain: "apex-prepration-academy.firebaseapp.com",
   projectId: "apex-prepration-academy",
   storageBucket: "apex-prepration-academy.firebasestorage.app",
