@@ -453,7 +453,7 @@ function home() {
           <p>LEARN • PREPARE • SUCCESS</p>
         </div>
 <img class="dash-logo"
-     src="./apex-logo.png"
+     src="./apex-logo.png.png"
      alt="APEX Academy Logo">
       </div>
 
