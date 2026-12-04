@@ -452,7 +452,9 @@ function home() {
           <h2>APEX PREPRATION ACADEMY</h2>
           <p>LEARN • PREPARE • SUCCESS</p>
         </div>
-        <span class="dash-logo">A</span>
+<img class="dash-logo"
+     src="./apex-logo.png"
+     alt="APEX Academy Logo">
       </div>
 
       <div class="dash-teacher">
@@ -461,7 +463,7 @@ function home() {
           <h1>KUMAR<br>ANKUR SIR</h1>
           <p>आपकी सफलता, हमारा लक्ष्य!</p>
         </div>
-        <img src="./teacher_photo.png"
+        <img src="./teacher_photo.png.png"
              alt="Kumar Ankur Sir">
       </div>
     </section>
