@@ -1,1 +1,142 @@
 :root{--n:#092b63;--b:#1769e0;--bg:#f2f6fc}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#18263d;font-family:system-ui,sans-serif}header{background:var(--n);color:white;display:flex;gap:12px;align-items:center;padding:13px;position:sticky;top:0}header strong{font-size:14px;display:block}header small{font-size:11px;color:#d9e7ff}.logo{background:white;color:var(--n);border-radius:12px;padding:5px 13px;font-size:28px}main{max-width:720px;margin:auto;padding:15px 14px 90px}.hero{background:linear-gradient(135deg,var(--n),var(--b));color:white;border-radius:20px;padding:22px;margin-bottom:18px}.hero h1{font-size:23px}.card{background:white;border:1px solid #e5edf8;border-radius:15px;padding:14px;margin:10px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}h2{font-size:19px}.muted,small{color:#65758d}.pill{font-size:11px;padding:5px 9px;border-radius:20px;background:#e8f1ff;color:var(--n)}button{font:inherit;cursor:pointer;border:0;border-radius:11px;padding:11px 14px}.primary{background:var(--n);color:white;font-weight:700}.soft{background:#eaf1ff;color:var(--n);font-weight:700}input,textarea,select{width:100%;padding:12px;margin:5px 0 12px;border:1px solid #dce5f2;border-radius:10px;font:inherit;background:white}.option{display:block;width:100%;text-align:left;background:white;border:1px solid #dce5f2;margin:8px 0}.option.sel{border:2px solid var(--b);background:#edf4ff}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:7px 0 calc(7px + env(safe-area-inset-bottom))}nav button{background:transparent;color:#60708a;font-size:20px;display:flex;flex-direction:column;align-items:center;padding:4px 8px}nav button small{font-size:10px}nav button.active{color:var(--b);font-weight:bold}#toast{display:none;position:fixed;bottom:75px;left:8%;width:84%;background:#17263d;color:white;padding:12px;border-radius:12px;text-align:center}.bar{height:7px;background:#e5ebf4;border-radius:10px}.bar span{display:block;height:7px;background:var(--b);border-radius:10px}
+
+/* PREMIUM APEX DASHBOARD */
+.dash-hero {
+  background: linear-gradient(135deg,#092b63,#1767bd);
+  color: white;
+  padding: 20px;
+  border-radius: 22px;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.dash-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.dash-top small,.dash-teacher small {
+  letter-spacing:2px;
+  opacity:.8;
+}
+
+.dash-top h2 {font-size:17px;margin:7px 0}
+.dash-top p {font-size:11px;margin:0}
+
+.dash-logo {
+  background:white;
+  color:#092b63;
+  border-radius:50%;
+  width:43px;height:43px;
+  display:grid;place-items:center;
+  font-size:25px;font-weight:900;
+}
+
+.dash-teacher {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-top:22px;
+}
+
+.dash-teacher h1 {
+  font-size:25px;
+  line-height:1.15;
+  margin:8px 0;
+}
+
+.dash-teacher p {font-size:12px}
+
+.dash-teacher img {
+  width:120px;
+  height:150px;
+  object-fit:cover;
+  object-position:top;
+  border-radius:15px;
+  border:3px solid white;
+}
+
+.dash-welcome {
+  background:#edf4ff;
+  padding:17px;
+  border-radius:17px;
+  margin-bottom:15px;
+}
+
+.dash-welcome h2 {margin:8px 0}
+.dash-welcome p {margin:0;font-size:13px;color:#53647c}
+
+.dash-stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+  margin-bottom:22px;
+}
+
+.dash-stats div {
+  background:white;
+  padding:14px 7px;
+  border-radius:14px;
+  text-align:center;
+  box-shadow:0 3px 14px #092b6312;
+  min-width:0;
+}
+
+.dash-stats strong {
+  display:block;
+  color:#1455a0;
+  font-size:18px;
+  overflow-wrap:anywhere;
+}
+
+.dash-stats span {
+  font-size:11px;color:#68758a;
+}
+
+.dash-heading {margin:20px 0 12px}
+
+.dash-actions {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+
+.dash-action {
+  background:white;
+  border:1px solid #e5ecf6;
+  border-radius:16px;
+  padding:17px;
+  cursor:pointer;
+  box-shadow:0 3px 12px #092b630c;
+}
+
+.dash-action span {
+  display:block;font-size:27px;margin-bottom:10px;
+}
+
+.dash-action b,.dash-action small {display:block}
+.dash-action small {color:#718096;margin-top:5px}
+
+.dash-exams {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:9px;
+}
+
+.dash-exams div {
+  background:#fff;
+  border:1px solid #e5ecf6;
+  border-radius:12px;
+  padding:13px 9px;
+  font-size:12px;
+}
+
+.dash-footer {
+  text-align:center;
+  padding:22px 8px;
+  color:#092b63;
+}
+
+.dash-footer p {font-size:12px}
