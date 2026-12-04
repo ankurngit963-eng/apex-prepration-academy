@@ -439,33 +439,85 @@ auth.onAuthStateChanged(async user => {
 
 /* HOME DASHBOARD */
 
+
 function home() {
+  const totalCourses = courses().length;
+  const totalResults = s.results.length;
+
   $("#app").innerHTML = `
-    <section class="hero">
-      <small>APEX PREPRATION ACADEMY</small>
-      <h1>नमस्ते, ${esc(s.user.n)}!</h1>
-      <p>KUMAR ANKUR SIR</p>
-      <p>आपकी सफलता की तैयारी यहाँ से शुरू होती है।</p>
+    <section class="dash-hero">
+      <div class="dash-top">
+        <div>
+          <small>WELCOME TO</small>
+          <h2>APEX PREPRATION ACADEMY</h2>
+          <p>LEARN • PREPARE • SUCCESS</p>
+        </div>
+        <span class="dash-logo">A</span>
+      </div>
+
+      <div class="dash-teacher">
+        <div>
+          <small>YOUR MENTOR</small>
+          <h1>KUMAR<br>ANKUR SIR</h1>
+          <p>आपकी सफलता, हमारा लक्ष्य!</p>
+        </div>
+        <img src="./teacher_photo.png"
+             alt="Kumar Ankur Sir">
+      </div>
     </section>
 
-    <div class="grid">
-      <div class="card" onclick="go('courses')">
-        📚 <b>Courses</b><small>Free + Paid</small>
+    <div class="dash-welcome">
+      <small>STUDENT DASHBOARD</small>
+      <h2>नमस्ते, ${esc(s.user.n)}! 👋</h2>
+      <p>आज अपनी तैयारी को एक कदम आगे बढ़ाएँ।</p>
+    </div>
+
+    <div class="dash-stats">
+      <div><strong>${totalCourses}</strong><span>Courses</span></div>
+      <div><strong>${totalResults}</strong><span>Tests Given</span></div>
+      <div><strong>${esc(s.user.exam || "—")}</strong><span>Your Exam</span></div>
+    </div>
+
+    <h3 class="dash-heading">अपनी पढ़ाई शुरू करें</h3>
+
+    <div class="dash-actions">
+      <div class="dash-action" onclick="go('courses')">
+        <span>📚</span>
+        <b>My Courses</b>
+        <small>Study Material</small>
       </div>
-      <div class="card" onclick="go('tests')">
-        📝 <b>Mock Tests</b><small>Practice Online</small>
+
+      <div class="dash-action" onclick="go('tests')">
+        <span>📝</span>
+        <b>Mock Tests</b>
+        <small>Practice Tests</small>
       </div>
-      <div class="card" onclick="go('results')">
-        🏆 <b>Results</b>
+
+      <div class="dash-action" onclick="go('results')">
+        <span>🏆</span>
+        <b>My Results</b>
+        <small>Test Performance</small>
       </div>
-      <div class="card" onclick="go('profile')">
-        👤 <b>Profile</b>
+
+      <div class="dash-action" onclick="go('profile')">
+        <span>👤</span>
+        <b>My Profile</b>
+        <small>Student Details</small>
       </div>
     </div>
 
-    <h2>Exam Categories</h2>
-    ${["RRB ALP","RRB NTPC","Railway Group D","RRB Technician","RPF Constable","Other Exams"]
-      .map(x => `<div class="card">🚆 ${x}</div>`).join("")}
+    <h3 class="dash-heading">अपनी परीक्षा चुनें</h3>
+
+    <div class="dash-exams">
+      ${["RRB ALP","RRB NTPC","Railway Group D",
+         "RRB Technician","RPF Constable","Other Exams"]
+        .map(x => `<div>🚆 ${x}</div>`).join("")}
+    </div>
+
+    <div class="dash-footer">
+      <b>APEX PREPRATION ACADEMY</b>
+      <p>Guided by KUMAR ANKUR SIR</p>
+    </div>
   `;
 }
 
