@@ -1,4 +1,3 @@
-
 /* APEX PREPRATION ACADEMY
    Complete Student App
    KUMAR ANKUR SIR
@@ -137,9 +136,14 @@ function login() {
         <label>Password</label>
         <input id="loginPassword" type="password" placeholder="अपना Password लिखें">
 
-        <button class="primary" id="loginBtn" style="width:100%;margin-top:15px">
-          Login
-        </button>
+<button class="primary" id="loginBtn"
+  style="display:block!important;visibility:visible!important;
+  opacity:1!important;width:100%;min-height:48px;
+  background:#1255a5;color:white;border:0;
+  border-radius:10px;margin-top:15px;font-size:16px;
+  font-weight:bold;">
+  Login
+</button>
 
         <p style="text-align:center;margin-top:15px">
           नया विद्यार्थी हैं?
