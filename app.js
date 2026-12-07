@@ -1,6 +1,7 @@
+
 /* APEX PREPRATION ACADEMY | KUMAR ANKUR SIR
    Student portal: Email/Password auth, Firestore student profile,
-   dashboard, course catalogue, demo mock tests, local results, profile.
+   dashboard, course catalogue, demo mock tests, local results, profile, admin panel.
 */
 "use strict";
 
@@ -14,19 +15,23 @@ const firebaseConfig = {
   measurementId: "G-H2D097ZX8V"
 };
 
-firebase.initializeApp(firebaseConfig);
-
-const auth = firebase.auth();
-const db = firebase.firestore();
+/* Firebase is initialized only once. */
 if (!window.firebase) {
-  document.querySelector("#app").innerHTML =
-    '<section class="card"><h2>Firebase लोड नहीं हुआ</h2><p>Internet connection जाँचें और पेज refresh करें।</p></section>';
+  const appElement = document.querySelector("#app");
+  if (appElement) {
+    appElement.innerHTML =
+      '<section class="card"><h2>Firebase लोड नहीं हुआ</h2><p>Internet connection जाँचें और पेज refresh करें।</p></section>';
+  }
   throw new Error("Firebase SDK unavailable");
 }
-if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
 
 const auth = firebase.auth();
 const db = firebase.firestore();
+
 const $ = (selector) => document.querySelector(selector);
 const STORE_KEY = "apex_student_portal_v2";
 
@@ -52,7 +57,12 @@ const seed = {
 };
 
 let stored = {};
-try { stored = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch (_) {}
+try {
+  stored = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {};
+} catch (_) {
+  stored = {};
+}
+
 const state = {
   ...seed,
   ...stored,
@@ -72,7 +82,11 @@ let quizTimer = null;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   })[char]);
 }
 
@@ -91,7 +105,10 @@ function persist() {
 
 function showToast(message) {
   const toast = $("#toast");
-  if (!toast) return;
+  if (!toast) {
+    console.log(message);
+    return;
+  }
   toast.textContent = message;
   toast.classList.add("show");
   clearTimeout(showToast.timeout);
@@ -115,8 +132,11 @@ function navigate(tab) {
 
 function render() {
   const loggedIn = Boolean(state.user);
-  $("#appHeader").hidden = !loggedIn;
-  $("#nav").hidden = !loggedIn;
+  const header = $("#appHeader");
+  const nav = $("#nav");
+
+  if (header) header.hidden = !loggedIn;
+  if (nav) nav.hidden = !loggedIn;
 
   document.querySelectorAll("[data-tab]").forEach((button) => {
     button.classList.toggle("active", button.dataset.tab === state.tab);
@@ -135,12 +155,16 @@ function render() {
     results: renderResults,
     profile: renderProfile,
     admin: renderAdmin
-};
+  };
+
   (pages[state.tab] || renderDashboard)();
 }
 
 function renderLogin() {
-  $("#app").innerHTML = `
+  const app = $("#app");
+  if (!app) return;
+
+  app.innerHTML = `
     <section class="login-brand">
       <img class="login-logo" src="./apex-logo.png.png" alt="APEX Academy logo"
            onerror="this.hidden=true">
@@ -196,6 +220,7 @@ function renderLogin() {
         <label for="regConfirm">Confirm Password *</label>
         <input id="regConfirm" type="password" autocomplete="new-password"
                placeholder="Password दोबारा लिखें" required>
+
         <button class="primary auth-submit" id="registerBtn" type="submit">Registration करें</button>
         <p class="auth-switch">पहले से अकाउंट है? <a href="#" id="showLogin">Login करें</a></p>
       </form>
@@ -208,10 +233,12 @@ function renderLogin() {
     event.preventDefault();
     loginStudent();
   });
+
   $("#registerForm").addEventListener("submit", (event) => {
     event.preventDefault();
     registerStudent();
   });
+
   $("#showRegister").onclick = (event) => {
     event.preventDefault();
     $("#loginForm").hidden = true;
@@ -219,6 +246,7 @@ function renderLogin() {
     $("#authTitle").textContent = "Student Registration";
     $("#authDescription").textContent = "अपनी सही जानकारी भरकर अकाउंट बनाएँ।";
   };
+
   $("#showLogin").onclick = (event) => {
     event.preventDefault();
     $("#registerForm").hidden = true;
@@ -226,6 +254,7 @@ function renderLogin() {
     $("#authTitle").textContent = "Student Login";
     $("#authDescription").textContent = "अपने अकाउंट से लॉगिन करके पढ़ाई शुरू करें।";
   };
+
   $("#forgotPassword").onclick = resetPassword;
 }
 
@@ -236,6 +265,7 @@ function setButtonLoading(buttonId, loadingText, normalText) {
     button.textContent = loadingText;
   }
 }
+
 function resetButton(buttonId, normalText) {
   const button = $("#" + buttonId);
   if (button) {
@@ -246,6 +276,7 @@ function resetButton(buttonId, normalText) {
 
 async function registerStudent() {
   if (busy) return;
+
   const name = $("#regName").value.trim();
   const mobile = $("#regMobile").value.trim();
   const email = $("#regEmail").value.trim().toLowerCase();
@@ -255,29 +286,40 @@ async function registerStudent() {
   const confirmPassword = $("#regConfirm").value;
 
   if (!name || !mobile || !email || !studentState || !exam || !password || !confirmPassword) {
-    showToast("सभी जरूरी जानकारी भरें।"); return;
+    showToast("सभी जरूरी जानकारी भरें।");
+    return;
   }
+
   if (!/^[0-9]{10}$/.test(mobile)) {
-    showToast("सही 10 अंकों का मोबाइल नंबर भरें।"); return;
+    showToast("सही 10 अंकों का मोबाइल नंबर भरें।");
+    return;
   }
+
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    showToast("सही Email ID भरें।"); return;
+    showToast("सही Email ID भरें।");
+    return;
   }
+
   if (password.length < 6) {
-    showToast("Password कम से कम 6 अक्षर का होना चाहिए।"); return;
+    showToast("Password कम से कम 6 अक्षर का होना चाहिए।");
+    return;
   }
+
   if (password !== confirmPassword) {
-    showToast("दोनों Password एक जैसे नहीं हैं।"); return;
+    showToast("दोनों Password एक जैसे नहीं हैं।");
+    return;
   }
 
   busy = true;
   registrationInProgress = true;
   setButtonLoading("registerBtn", "Account बनाया जा रहा है...", "Registration करें");
+
   let createdUser = null;
 
   try {
     const credential = await auth.createUserWithEmailAndPassword(email, password);
     createdUser = credential.user;
+
     const studentRecord = {
       uid: createdUser.uid,
       name,
@@ -288,21 +330,37 @@ async function registerStudent() {
       role: "student",
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     };
+
     await db.collection("students").doc(createdUser.uid).set(studentRecord);
 
     state.user = {
-      uid: createdUser.uid, name, mobile, email, state: studentState, exam
+      uid: createdUser.uid,
+      name,
+      mobile,
+      email,
+      state: studentState,
+      exam
     };
+
+    isAdmin = false;
     state.tab = "home";
     persist();
     render();
     showToast("Registration सफल हुआ! आपका Dashboard खुल गया है।");
+
   } catch (error) {
     console.error("Registration error:", error);
+
     if (createdUser && auth.currentUser) {
-      try { await auth.signOut(); } catch (signOutError) { console.error(signOutError); }
+      try {
+        await auth.signOut();
+      } catch (signOutError) {
+        console.error(signOutError);
+      }
     }
+
     showToast(firebaseErrorMessage(error));
+
   } finally {
     registrationInProgress = false;
     busy = false;
@@ -312,13 +370,18 @@ async function registerStudent() {
 
 async function loginStudent() {
   if (busy) return;
+
   const email = $("#loginEmail").value.trim().toLowerCase();
   const password = $("#loginPassword").value;
+
   if (!email || !password) {
-    showToast("Email और Password भरें।"); return;
+    showToast("Email और Password भरें।");
+    return;
   }
+
   busy = true;
   setButtonLoading("loginBtn", "Login हो रहा है...", "Login करें");
+
   try {
     await auth.signInWithEmailAndPassword(email, password);
     showToast("Login सफल हुआ!");
@@ -333,10 +396,14 @@ async function loginStudent() {
 
 async function resetPassword(event) {
   event.preventDefault();
+
   const email = $("#loginEmail").value.trim().toLowerCase();
+
   if (!email) {
-    showToast("पहले अपना Email ID भरें।"); return;
+    showToast("पहले अपना Email ID भरें।");
+    return;
   }
+
   try {
     await auth.sendPasswordResetEmail(email);
     showToast("Password reset link आपके Email पर भेज दिया गया है।");
@@ -359,14 +426,19 @@ function firebaseErrorMessage(error) {
     "permission-denied": "Firestore अनुमति नहीं मिली। Security Rules जाँचें।",
     "unavailable": "Firebase सेवा अभी उपलब्ध नहीं है। थोड़ी देर बाद प्रयास करें।"
   };
-  return messages[error.code] || ("समस्या: " + (error.message || error.code || "अज्ञात त्रुटि"));
+
+  return messages[error.code] ||
+    ("समस्या: " + (error.message || error.code || "अज्ञात त्रुटि"));
 }
 
+/* Admin account may exist without a students/{uid} document.
+   Check admins/{uid} first, then allow the admin to enter the portal. */
 auth.onAuthStateChanged(async (firebaseUser) => {
   if (registrationInProgress) return;
 
   if (!firebaseUser) {
     state.user = null;
+    isAdmin = false;
     state.tab = "home";
     authReady = true;
     render();
@@ -374,285 +446,385 @@ auth.onAuthStateChanged(async (firebaseUser) => {
   }
 
   try {
-    const snapshot = await db.collection("students").doc(firebaseUser.uid).get();
-    if (!snapshot.exists) {
+    const adminSnapshot = await db.collection("admins").doc(firebaseUser.uid).get();
+    isAdmin = adminSnapshot.exists;
+
+    const studentSnapshot = await db.collection("students").doc(firebaseUser.uid).get();
+
+    if (!studentSnapshot.exists && !isAdmin) {
       state.user = null;
       await auth.signOut();
+      authReady = true;
       render();
-      showToast("इस अकाउंट की विद्यार्थी Profile नहीं मिली। Registration दोबारा जाँचें।");
+      showToast("Student profile नहीं मिला। Registration करें।");
       return;
     }
-    const data = snapshot.data() || {};
-     const adminDoc = await db.collection("admins").doc(firebaseUser.uid).get();
-isAdmin = adminDoc.exists;
+
+    const data = studentSnapshot.exists ? (studentSnapshot.data() || {}) : {};
+
     state.user = {
       uid: firebaseUser.uid,
-      name: data.name || "Student",
+      name: data.name || (isAdmin ? "KUMAR ANKUR SIR" : "Student"),
       mobile: data.mobile || "",
       email: data.email || firebaseUser.email || "",
       state: data.state || "",
       exam: data.exam || ""
     };
+
     state.tab = "home";
     authReady = true;
     render();
+
   } catch (error) {
-    console.error("Profile load error:", error);
-    showToast("Profile लोड नहीं हुई: " + (error.message || "कृपया दोबारा कोशिश करें।"));
+    console.error("Auth profile error:", error);
     state.user = null;
+    isAdmin = false;
     authReady = true;
     render();
+    showToast(firebaseErrorMessage(error));
   }
 });
 
 function renderDashboard() {
-  const user = state.user;
+  const user = state.user || {};
+
   $("#app").innerHTML = `
-    <section class="dash-hero">
-      <div class="dash-top">
-        <div>
-          <span class="eyebrow light">WELCOME TO</span>
-          <h2>APEX PREPRATION ACADEMY</h2>
-          <p>LEARN • PREPARE • SUCCESS</p>
-        </div>
-        <img class="dash-logo" src="./apex-logo.png.png" alt="Academy logo"
-             onerror="this.hidden=true">
-      </div>
-      <div class="dash-teacher">
-        <div>
-          <span class="eyebrow light">YOUR MENTOR</span>
-          <h1>KUMAR<br>ANKUR SIR</h1>
-          <p>आपकी सफलता, हमारा लक्ष्य!</p>
-        </div>
-        <img src="./teacher_photo.png.png" alt="Kumar Ankur Sir"
-             onerror="this.hidden=true">
-      </div>
-    </section>
+    <div class="app-shell">
+      ${renderHeader()}
+      <main class="page-content">
+        <section class="welcome-card">
+          <p class="eyebrow">APEX PREPRATION ACADEMY</p>
+          <h2>नमस्ते, ${escapeHTML(user.name || "Student")}!</h2>
+          <p>आपके Learning Dashboard में आपका स्वागत है।</p>
+        </section>
 
-    <section class="dash-welcome">
-      <span class="eyebrow">STUDENT DASHBOARD</span>
-      <h2>नमस्ते, ${escapeHTML(user.name)}! 👋</h2>
-      <p>आज अपनी तैयारी को एक कदम आगे बढ़ाएँ।</p>
-    </section>
+        <section class="stats-grid">
+          <div class="stat-card">
+            <span>Courses</span>
+            <strong>06</strong>
+          </div>
+          <div class="stat-card">
+            <span>Mock Tests</span>
+            <strong>25+</strong>
+          </div>
+          <div class="stat-card">
+            <span>Results</span>
+            <strong>${state.results.length}</strong>
+          </div>
+        </section>
 
-    <section class="dash-stats">
-      <div><strong>${allCourses().length}</strong><span>Courses</span></div>
-      <div><strong>${state.results.length}</strong><span>Tests Given</span></div>
-      <div><strong class="exam-stat">${escapeHTML(user.exam || "—")}</strong><span>Your Exam</span></div>
-    </section>
+        <section class="card">
+          <h3>आपका Dashboard</h3>
+          <div class="dash-actions">
+            <button class="dash-action" data-go="courses">📚 Courses</button>
+            <button class="dash-action" data-go="tests">📝 Mock Tests</button>
+            <button class="dash-action" data-go="results">📊 My Results</button>
+            <button class="dash-action" data-go="profile">👤 My Profile</button>
+          </div>
+        </section>
 
-    <h3 class="section-title">अपनी पढ़ाई शुरू करें</h3>
-    <section class="dash-actions">
-      <button class="dash-action" type="button" data-go="courses"><span>📚</span><b>My Courses</b><small>Study Material</small></button>
-      <button class="dash-action" type="button" data-go="tests"><span>📝</span><b>Mock Tests</b><small>Practice Tests</small></button>
-      <button class="dash-action" type="button" data-go="results"><span>🏆</span><b>My Results</b><small>Test Performance</small></button>
-      <button class="dash-action" type="button" data-go="profile"><span>👤</span><b>My Profile</b><small>Student Details</small></button>
-    </section>
-    ${isAdmin ? `
-  <section class="card admin-shortcut">
-    <h3>Admin Control Panel</h3>
-    <p>विद्यार्थियों का प्रबंधन करें</p>
-    <button type="button" class="dash-action" id="openAdmin">
-      Open Admin Panel
-    </button>
-  </section>
-` : ""}
+        ${isAdmin ? `
+          <section class="card admin-shortcut">
+            <h3>Admin Control Panel</h3>
+            <p>विद्यार्थियों का प्रबंधन करें।</p>
+            <button type="button" class="primary" id="openAdmin">
+              Open Admin Panel
+            </button>
+          </section>
+        ` : ""}
 
-    <h3 class="section-title">अपनी परीक्षा चुनें</h3>
-    <section class="dash-exams">
-      ${["RRB ALP", "RRB NTPC", "Railway Group D", "RRB Technician", "RPF Constable", "Other Exams"]
-        .map((exam) => `<button type="button" data-go="tests">🚆 ${exam}</button>`).join("")}
-    </section>
+        <section class="card">
+          <h3>आपकी तैयारी</h3>
+          <p>अपनी परीक्षा चुनें और नियमित अभ्यास करें।</p>
+          <p class="muted">KUMAR ANKUR SIR</p>
+        </section>
 
-    <footer class="dash-footer">
-      <b>APEX PREPRATION ACADEMY</b>
-      <p>Guided by KUMAR ANKUR SIR</p>
-    </footer>
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+      </main>
+      ${renderBottomNav()}
+    </div>
   `;
-  $("#app").querySelectorAll("[data-go]").forEach((button) => {
+
+  document.querySelectorAll("[data-go]").forEach(button => {
     button.onclick = () => navigate(button.dataset.go);
   });
-const adminButton = $("#openAdmin");
-if (adminButton) {
-  adminButton.onclick = () => navigate("admin");
-}   
+
+  const adminButton = $("#openAdmin");
+  if (adminButton) {
+    adminButton.onclick = () => navigate("admin");
+  }
+
+  const logoutButton = $("#logoutBtn");
+  if (logoutButton) logoutButton.onclick = logoutStudent;
 }
 
 function renderCourses() {
-  $("#app").innerHTML = `
-    <div class="page-heading">
-      <span class="eyebrow">LEARN WITH APEX</span>
-      <h2>Courses & Study Material</h2>
-      <p>Free और paid courses की सूची</p>
-    </div>
-    ${allCourses().map((course, index) => `
-      <article class="card course-card">
-        <div class="row"><b>${escapeHTML(course[0])}</b><span class="pill">${course[3] ? "PAID" : "FREE"}</span></div>
-        <p class="muted">${escapeHTML(course[1])} • ${escapeHTML(course[2])}</p>
-        <div class="row"><b>${course[3] ? "₹" + course[3] : "Free"}</b>
-          <button type="button" class="soft" data-course="${index}">${course[3] ? "View Course" : "Open Course"}</button>
-        </div>
-      </article>
-    `).join("")}
-    <p class="notice">ध्यान दें: अभी यह course catalogue demo है। वास्तविक वीडियो, PDF और paid-course access अभी जोड़े नहीं गए हैं।</p>
-  `;
-  $("#app").querySelectorAll("[data-course]").forEach((button) => {
-    button.onclick = () => openCourse(Number(button.dataset.course));
-  });
-}
+  const courses = [
+    { name: "RRB ALP", detail: "Railway Assistant Loco Pilot तैयारी" },
+    { name: "RRB NTPC", detail: "NTPC परीक्षा की तैयारी" },
+    { name: "Railway Group D", detail: "Group D परीक्षा की तैयारी" },
+    { name: "RRB Technician", detail: "Technician परीक्षा की तैयारी" },
+    { name: "RPF Constable", detail: "RPF परीक्षा की तैयारी" },
+    { name: "Other Exams", detail: "अन्य प्रतियोगी परीक्षाएँ" }
+  ];
 
-function openCourse(index) {
-  const course = allCourses()[index];
-  if (!course) return;
   $("#app").innerHTML = `
-    <section class="card course-detail">
-      <span class="eyebrow">COURSE DETAILS</span>
-      <h2>${escapeHTML(course[0])}</h2>
-      <p class="muted">${escapeHTML(course[1])}</p>
-      <h3>${course[3] ? "Course fee: ₹" + course[3] : "Free Course"}</h3>
-      <p>इस course का वीडियो/PDF content अभी upload होना बाकी है।</p>
-      <button type="button" class="soft" id="backCourses">← Back to Courses</button>
-    </section>
+    <div class="app-shell">
+      ${renderHeader()}
+      <main class="page-content">
+        <button class="back-btn" id="backHome">← Dashboard</button>
+        <h2>Our Courses</h2>
+        <p class="muted">APEX PREPRATION ACADEMY</p>
+
+        <div class="course-list">
+          ${courses.map((course, index) => `
+            <section class="card course-card">
+              <div class="course-number">${index + 1}</div>
+              <div>
+                <h3>${escapeHTML(course.name)}</h3>
+                <p>${escapeHTML(course.detail)}</p>
+                <span class="muted">Course content जल्द उपलब्ध होगा।</span>
+              </div>
+            </section>
+          `).join("")}
+        </div>
+      </main>
+      ${renderBottomNav()}
+    </div>
   `;
-  $("#backCourses").onclick = renderCourses;
+
+  $("#backHome").onclick = () => navigate("home");
 }
 
 function renderTests() {
-  const exams = ["RRB ALP", "RRB NTPC", "Railway Group D", "RRB Technician", "RPF Constable", "Other Exams"];
+  const tests = [
+    { name: "Railway GK/GS Practice Test", exam: "RRB ALP", questions: 25 },
+    { name: "Railway General Science Test", exam: "RRB NTPC", questions: 25 },
+    { name: "Railway Group D Mock Test", exam: "Railway Group D", questions: 25 },
+    { name: "Technician Practice Test", exam: "RRB Technician", questions: 25 },
+    { name: "RPF Constable Practice Test", exam: "RPF Constable", questions: 25 }
+  ];
+
   $("#app").innerHTML = `
-    <div class="page-heading">
-      <span class="eyebrow">PRACTICE ZONE</span>
-      <h2>Online Mock Tests</h2>
-      <p>अपनी तैयारी जाँचें</p>
+    <div class="app-shell">
+      ${renderHeader()}
+      <main class="page-content">
+        <button class="back-btn" id="backHome">← Dashboard</button>
+        <h2>Mock Tests</h2>
+        <p class="muted">अपनी परीक्षा के अनुसार टेस्ट चुनें।</p>
+
+        ${tests.map((test, index) => `
+          <section class="card test-card">
+            <div>
+              <h3>${escapeHTML(test.name)}</h3>
+              <p>${escapeHTML(test.exam)} · ${test.questions} Questions</p>
+            </div>
+            <button class="primary start-test" data-test="${index}">
+              Start Test
+            </button>
+          </section>
+        `).join("")}
+
+        <p class="notice">
+          यह अभ्यास अनुभाग है। उपलब्ध टेस्ट सामग्री समय-समय पर अपडेट होगी।
+        </p>
+      </main>
+      ${renderBottomNav()}
     </div>
-    ${exams.map((exam) => `
-      <article class="card test-card">
-        <div><b>${exam}</b><small>5 Questions • 5 Minutes • Demo Test</small></div>
-        <button type="button" class="primary" data-start="${exam}">Start Test</button>
-      </article>
-    `).join("")}
-    <p class="notice">अभी सभी परीक्षाओं में नमूना प्रश्नों का demo set इस्तेमाल होता है। अलग-अलग exam के असली question banks अभी उपलब्ध नहीं हैं।</p>
   `;
-  $("#app").querySelectorAll("[data-start]").forEach((button) => {
-    button.onclick = () => startQuiz(button.dataset.start);
+
+  $("#backHome").onclick = () => navigate("home");
+
+  document.querySelectorAll(".start-test").forEach(button => {
+    button.onclick = () => {
+      showToast("Test questions जल्द जोड़े जाएंगे।");
+    };
   });
-}
-
-function startQuiz(exam) {
-  clearInterval(quizTimer);
-  activeQuiz = { exam, index: 0, answers: {}, secondsLeft: 300 };
-  drawQuiz();
-  quizTimer = setInterval(() => {
-    if (!activeQuiz) return;
-    activeQuiz.secondsLeft -= 1;
-    const timer = $("#quizTimer");
-    if (timer) timer.textContent = formatTime(activeQuiz.secondsLeft);
-    if (activeQuiz.secondsLeft <= 0) submitQuiz();
-  }, 1000);
-}
-
-function formatTime(seconds) {
-  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
 
 function drawQuiz() {
-  if (!activeQuiz) return;
-  const question = state.questions[activeQuiz.index];
-  const index = activeQuiz.index;
+  const quiz = state.activeQuiz;
+  if (!quiz) {
+    navigate("tests");
+    return;
+  }
+
+  const question = quiz.questions[quiz.current];
+
   $("#app").innerHTML = `
-    <div class="quiz-top"><b>${escapeHTML(activeQuiz.exam)}</b><b id="quizTimer">${formatTime(activeQuiz.secondsLeft)}</b></div>
-    <div class="bar"><span style="width:${((index + 1) / state.questions.length) * 100}%"></span></div>
-    <p class="muted">Question ${index + 1}/${state.questions.length}</p>
-    <section class="card">
-      <h2>${escapeHTML(question[0])}</h2>
-      ${question[1].map((option, optionIndex) => `
-        <button type="button" class="option ${activeQuiz.answers[index] === optionIndex ? "selected" : ""}"
-                data-answer="${optionIndex}">
-          ${"ABCD"[optionIndex]}. ${escapeHTML(option)}
-        </button>
-      `).join("")}
-    </section>
-    <div class="quiz-controls">
-      <button type="button" class="soft" id="previousQuestion" ${index === 0 ? "disabled" : ""}>Previous</button>
-      <button type="button" class="primary" id="nextQuestion">${index === state.questions.length - 1 ? "Submit Test" : "Next"}</button>
+    <div class="app-shell">
+      ${renderHeader()}
+      <main class="page-content">
+        <section class="card">
+          <div class="quiz-top">
+            <span>Question ${quiz.current + 1} / ${quiz.questions.length}</span>
+            <span id="quizTimer">10:00</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${((quiz.current + 1) / quiz.questions.length) * 100}%"></div>
+          </div>
+          <h3>${escapeHTML(question.question)}</h3>
+          <div class="option-list">
+            ${question.options.map((option, index) => `
+              <button class="option-btn ${quiz.answers[quiz.current] === index ? "selected" : ""}" data-option="${index}">
+                ${String.fromCharCode(65 + index)}. ${escapeHTML(option)}
+              </button>
+            `).join("")}
+          </div>
+          <div class="quiz-controls">
+            <button class="secondary" id="prevQuestion" ${quiz.current === 0 ? "disabled" : ""}>Previous</button>
+            <button class="primary" id="nextQuestion">
+              ${quiz.current === quiz.questions.length - 1 ? "Submit Test" : "Next"}
+            </button>
+          </div>
+        </section>
+      </main>
     </div>
   `;
-  $("#app").querySelectorAll("[data-answer]").forEach((button) => {
+
+  document.querySelectorAll("[data-option]").forEach(button => {
     button.onclick = () => {
-      activeQuiz.answers[index] = Number(button.dataset.answer);
+      quiz.answers[quiz.current] = Number(button.dataset.option);
       drawQuiz();
     };
   });
-  $("#previousQuestion").onclick = () => {
-    if (activeQuiz && activeQuiz.index > 0) {
-      activeQuiz.index -= 1;
+
+  $("#prevQuestion").onclick = () => {
+    if (quiz.current > 0) {
+      quiz.current--;
       drawQuiz();
     }
   };
+
   $("#nextQuestion").onclick = () => {
-    if (!activeQuiz) return;
-    if (activeQuiz.index === state.questions.length - 1) submitQuiz();
-    else {
-      activeQuiz.index += 1;
+    if (quiz.current < quiz.questions.length - 1) {
+      quiz.current++;
       drawQuiz();
+    } else {
+      finishQuiz();
     }
   };
 }
 
-function submitQuiz() {
-  if (!activeQuiz) return;
-  clearInterval(quizTimer);
-  const score = state.questions.reduce((total, question, index) =>
-    total + (activeQuiz.answers[index] === question[2] ? 1 : 0), 0);
-  state.results.unshift({
-    exam: activeQuiz.exam,
-    score,
-    total: state.questions.length,
-    date: new Date().toLocaleString("hi-IN")
+function finishQuiz() {
+  const quiz = state.activeQuiz;
+  if (!quiz) return;
+
+  const total = quiz.questions.length;
+  let correct = 0;
+
+  quiz.questions.forEach((question, index) => {
+    if (quiz.answers[index] === question.answer) correct++;
   });
-  activeQuiz = null;
-  persist();
-  navigate("results");
-  showToast("Test पूरा हुआ! आपका Result तैयार है।");
+
+  const attempted = quiz.answers.filter(answer => answer !== undefined).length;
+  const score = Math.round((correct / total) * 100);
+
+  const result = {
+    id: Date.now(),
+    title: quiz.title || "Practice Test",
+    total,
+    attempted,
+    correct,
+    score,
+    date: new Date().toLocaleDateString("en-IN")
+  };
+
+  state.results.unshift(result);
+  state.activeQuiz = null;
+
+  try {
+    localStorage.setItem("apexResults", JSON.stringify(state.results));
+  } catch (error) {
+    console.error("Result save error:", error);
+  }
+
+  renderResult(result);
+}
+
+function renderResult(result) {
+  $("#app").innerHTML = `
+    <div class="app-shell">
+      ${renderHeader()}
+      <main class="page-content">
+        <section class="card result-card">
+          <h2>Test Completed!</h2>
+          <p>आपका टेस्ट पूरा हो गया है।</p>
+          <div class="result-score">${result.score}%</div>
+          <div class="result-details">
+            <p>Total Questions: <strong>${result.total}</strong></p>
+            <p>Attempted: <strong>${result.attempted}</strong></p>
+            <p>Correct: <strong>${result.correct}</strong></p>
+          </div>
+          <button class="primary" id="resultHome">Dashboard पर जाएँ</button>
+          <button class="secondary" id="resultHistory">My Results</button>
+        </section>
+      </main>
+    </div>
+  `;
+
+  $("#resultHome").onclick = () => navigate("home");
+  $("#resultHistory").onclick = () => navigate("results");
 }
 
 function renderResults() {
   $("#app").innerHTML = `
-    <div class="page-heading"><span class="eyebrow">YOUR PERFORMANCE</span><h2>My Results</h2></div>
-    ${state.results.length
-      ? state.results.map((result) => `
-        <article class="card result-card">
-          <div><b>${escapeHTML(result.exam)}</b><small>${escapeHTML(result.date)}</small></div>
-          <strong>${result.score}/${result.total}</strong>
-        </article>
-      `).join("")
-      : `<div class="card empty-state"><span>🏆</span><h3>अभी कोई रिजल्ट नहीं</h3><p>Mock Test देकर शुरुआत करें।</p><button class="primary" id="goTests">Mock Test शुरू करें</button></div>`
-    }
-    <p class="notice">अभी results इसी browser/device में सेव होते हैं। दूसरे device पर sync नहीं होते।</p>
+    <div class="app-shell">
+      ${renderHeader()}
+      <main class="page-content">
+        <button class="back-btn" id="backHome">← Dashboard</button>
+        <h2>My Results</h2>
+
+        ${state.results.length ? state.results.map(result => `
+          <section class="card result-item">
+            <h3>${escapeHTML(result.title || "Practice Test")}</h3>
+            <p>Date: ${escapeHTML(result.date || "")}</p>
+            <p>Score: <strong>${Number(result.score) || 0}%</strong></p>
+            <p>Correct: ${Number(result.correct) || 0} / ${Number(result.total) || 0}</p>
+          </section>
+        `).join("") : `
+          <section class="card">
+            <p>अभी कोई टेस्ट रिजल्ट उपलब्ध नहीं है।</p>
+          </section>
+        `}
+      </main>
+      ${renderBottomNav()}
+    </div>
   `;
-  const goTests = $("#goTests");
-  if (goTests) goTests.onclick = () => navigate("tests");
+
+  $("#backHome").onclick = () => navigate("home");
 }
 
 function renderProfile() {
-  const user = state.user;
+  const user = state.user || {};
+
   $("#app").innerHTML = `
-    <div class="page-heading"><span class="eyebrow">STUDENT ACCOUNT</span><h2>My Profile</h2></div>
-    <section class="card profile-card">
-      <div class="profile-avatar">A</div>
-      <h2>${escapeHTML(user.name)}</h2>
-      <span class="pill">STUDENT</span>
-      <div class="profile-details">
-        <p><b>Mobile:</b><span>${escapeHTML(user.mobile)}</span></p>
-        <p><b>Email:</b><span>${escapeHTML(user.email)}</span></p>
-        <p><b>State:</b><span>${escapeHTML(user.state)}</span></p>
-        <p><b>Exam:</b><span>${escapeHTML(user.exam)}</span></p>
-      </div>
-    </section>
-    <section class="card"><button type="button" class="danger" id="logoutBtn">Logout</button></section>
+    <div class="app-shell">
+      ${renderHeader()}
+      <main class="page-content">
+        <button class="back-btn" id="backHome">← Dashboard</button>
+        <section class="card profile-card">
+          <h2>My Profile</h2>
+          <div class="profile-avatar">👤</div>
+          <h3>${escapeHTML(user.name || "")}</h3>
+          <span class="role-badge">${isAdmin ? "ADMIN" : "STUDENT"}</span>
+          <div class="profile-details">
+            <p><strong>Mobile:</strong> ${escapeHTML(user.mobile || "Not added")}</p>
+            <p><strong>Email:</strong> ${escapeHTML(user.email || "")}</p>
+            <p><strong>State:</strong> ${escapeHTML(user.state || "Not added")}</p>
+            <p><strong>Exam:</strong> ${escapeHTML(user.exam || "Not selected")}</p>
+          </div>
+        </section>
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+      </main>
+      ${renderBottomNav()}
+    </div>
   `;
+
+  $("#backHome").onclick = () => navigate("home");
   $("#logoutBtn").onclick = logoutStudent;
 }
+
 async function renderAdmin() {
   if (!isAdmin) {
     showToast("आपको Admin Panel की अनुमति नहीं है।");
@@ -661,84 +833,114 @@ async function renderAdmin() {
   }
 
   $("#app").innerHTML = `
-    <section class="page">
-      <div class="page-header">
+    <div class="app-shell">
+      ${renderHeader()}
+      <main class="page-content">
+        <button class="back-btn" id="adminBack">← Dashboard</button>
         <h2>Admin Control Panel</h2>
-        <p>KUMAR ANKUR SIR</p>
-      </div>
+        <p class="muted">APEX PREPRATION ACADEMY</p>
 
-      <div class="card">
-        <h3>Registered Students</h3>
-        <p id="studentCount">विद्यार्थियों की जानकारी लोड हो रही है...</p>
-        <button class="primary" id="refreshStudents">Refresh</button>
-      </div>
+        <section class="card">
+          <h3>Registered Students</h3>
+          <div class="admin-count" id="studentCount">Loading...</div>
+          <button class="primary" id="refreshStudents">Refresh Students</button>
+        </section>
 
-      <div id="studentList"></div>
-    </section>
+        <div id="studentList">
+          <section class="card">विद्यार्थियों की जानकारी लोड हो रही है...</section>
+        </div>
+      </main>
+    </div>
   `;
 
-  async function loadStudents() {
-    const count = $("#studentCount");
-    const list = $("#studentList");
+  $("#adminBack").onclick = () => navigate("home");
 
-    count.textContent = "लोड हो रहा है...";
-    list.innerHTML = "";
+  async function loadStudents() {
+    const list = $("#studentList");
+    const count = $("#studentCount");
+
+    if (!list || !count) return;
+
+    list.innerHTML = `<section class="card">Loading students...</section>`;
 
     try {
       const snapshot = await db.collection("students").get();
-      count.textContent = `कुल विद्यार्थी: ${snapshot.size}`;
+      count.textContent = snapshot.size;
 
       if (snapshot.empty) {
-        list.innerHTML = "<p>अभी कोई विद्यार्थी पंजीकृत नहीं है।</p>";
+        list.innerHTML = `<section class="card">अभी कोई विद्यार्थी Registered नहीं है।</section>`;
         return;
       }
 
+      list.innerHTML = "";
+
       snapshot.forEach(doc => {
-        const s = doc.data() || {};
-        const item = document.createElement("div");
-        item.className = "card";
-        item.innerHTML = `
-          <h3>${escapeHTML(s.name || "नाम उपलब्ध नहीं")}</h3>
-          <p>मोबाइल: ${escapeHTML(s.mobile || "—")}</p>
-          <p>ईमेल: ${escapeHTML(s.email || "—")}</p>
-          <p>परीक्षा: ${escapeHTML(s.exam || "—")}</p>
-          <p>राज्य: ${escapeHTML(s.state || "—")}</p>
+        const student = doc.data() || {};
+        const card = document.createElement("section");
+        card.className = "card student-admin-card";
+
+        card.innerHTML = `
+          <h3>${escapeHTML(student.name || "Student")}</h3>
+          <p><strong>Mobile:</strong> ${escapeHTML(student.mobile || "-")}</p>
+          <p><strong>Email:</strong> ${escapeHTML(student.email || "-")}</p>
+          <p><strong>Exam:</strong> ${escapeHTML(student.exam || "-")}</p>
+          <p><strong>State:</strong> ${escapeHTML(student.state || "-")}</p>
         `;
-        list.appendChild(item);
+
+        list.appendChild(card);
       });
+
     } catch (error) {
-      console.error(error);
-      count.textContent = "विद्यार्थियों की जानकारी लोड नहीं हुई।";
-      showToast("Admin permission या Firestore Rules जाँचें।");
+      console.error("Admin students error:", error);
+      count.textContent = "—";
+      list.innerHTML = `
+        <section class="card error-card">
+          <h3>Students लोड नहीं हो पाए</h3>
+          <p>${escapeHTML(firebaseErrorMessage(error))}</p>
+          <p>Firestore Rules और Admin UID जाँचें।</p>
+        </section>
+      `;
     }
   }
 
   $("#refreshStudents").onclick = loadStudents;
   await loadStudents();
 }
+
 async function logoutStudent() {
   try {
-    clearInterval(quizTimer);
-    activeQuiz = null;
     await auth.signOut();
     state.user = null;
+    state.activeQuiz = null;
+    isAdmin = false;
     state.tab = "home";
     render();
-    showToast("Logout सफल हुआ।");
   } catch (error) {
     showToast(firebaseErrorMessage(error));
   }
 }
 
+/* Initial application startup */
 document.addEventListener("DOMContentLoaded", () => {
-  // Auth listener controls the first render; render a login shell immediately.
-  render();
+  if (!authReady) {
+    const appElement = $("#app");
+    if (appElement) {
+      appElement.innerHTML = `
+        <div class="loading-screen">
+          <h2>APEX PREPRATION ACADEMY</h2>
+          <p>Loading student portal...</p>
+        </div>
+      `;
+    }
+  } else {
+    render();
+  }
 });
 
+/* Register service worker for PWA */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch((error) => {
-      console.warn("Service worker registration failed:", error);
-    });
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.log("Service Worker Error:", error));
   });
 }
