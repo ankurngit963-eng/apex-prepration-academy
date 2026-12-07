@@ -448,6 +448,15 @@ function renderDashboard() {
       <button class="dash-action" type="button" data-go="results"><span>🏆</span><b>My Results</b><small>Test Performance</small></button>
       <button class="dash-action" type="button" data-go="profile"><span>👤</span><b>My Profile</b><small>Student Details</small></button>
     </section>
+    ${isAdmin ? `
+  <section class="card admin-shortcut">
+    <h3>Admin Control Panel</h3>
+    <p>विद्यार्थियों का प्रबंधन करें</p>
+    <button type="button" class="dash-action" id="openAdmin">
+      Open Admin Panel
+    </button>
+  </section>
+` : ""}
 
     <h3 class="section-title">अपनी परीक्षा चुनें</h3>
     <section class="dash-exams">
