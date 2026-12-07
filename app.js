@@ -640,7 +640,69 @@ function renderProfile() {
   `;
   $("#logoutBtn").onclick = logoutStudent;
 }
+async function renderAdmin() {
+  if (!isAdmin) {
+    showToast("आपको Admin Panel की अनुमति नहीं है।");
+    navigate("home");
+    return;
+  }
 
+  $("#app").innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <h2>Admin Control Panel</h2>
+        <p>KUMAR ANKUR SIR</p>
+      </div>
+
+      <div class="card">
+        <h3>Registered Students</h3>
+        <p id="studentCount">विद्यार्थियों की जानकारी लोड हो रही है...</p>
+        <button class="primary" id="refreshStudents">Refresh</button>
+      </div>
+
+      <div id="studentList"></div>
+    </section>
+  `;
+
+  async function loadStudents() {
+    const count = $("#studentCount");
+    const list = $("#studentList");
+
+    count.textContent = "लोड हो रहा है...";
+    list.innerHTML = "";
+
+    try {
+      const snapshot = await db.collection("students").get();
+      count.textContent = `कुल विद्यार्थी: ${snapshot.size}`;
+
+      if (snapshot.empty) {
+        list.innerHTML = "<p>अभी कोई विद्यार्थी पंजीकृत नहीं है।</p>";
+        return;
+      }
+
+      snapshot.forEach(doc => {
+        const s = doc.data() || {};
+        const item = document.createElement("div");
+        item.className = "card";
+        item.innerHTML = `
+          <h3>${escapeHTML(s.name || "नाम उपलब्ध नहीं")}</h3>
+          <p>मोबाइल: ${escapeHTML(s.mobile || "—")}</p>
+          <p>ईमेल: ${escapeHTML(s.email || "—")}</p>
+          <p>परीक्षा: ${escapeHTML(s.exam || "—")}</p>
+          <p>राज्य: ${escapeHTML(s.state || "—")}</p>
+        `;
+        list.appendChild(item);
+      });
+    } catch (error) {
+      console.error(error);
+      count.textContent = "विद्यार्थियों की जानकारी लोड नहीं हुई।";
+      showToast("Admin permission या Firestore Rules जाँचें।");
+    }
+  }
+
+  $("#refreshStudents").onclick = loadStudents;
+  await loadStudents();
+}
 async function logoutStudent() {
   try {
     clearInterval(quizTimer);
