@@ -64,6 +64,7 @@ const state = {
 };
 
 let busy = false;
+let isAdmin = false;
 let registrationInProgress = false;
 let authReady = false;
 let activeQuiz = null;
