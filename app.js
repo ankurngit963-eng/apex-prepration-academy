@@ -133,8 +133,9 @@ function render() {
     courses: renderCourses,
     tests: renderTests,
     results: renderResults,
-    profile: renderProfile
-  };
+    profile: renderProfile,
+    admin: renderAdmin
+};
   (pages[state.tab] || renderDashboard)();
 }
 
