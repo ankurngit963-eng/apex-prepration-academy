@@ -5,7 +5,7 @@
 "use strict";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAq8t5ggyhLIwIxSwbBezXJ_K-wH2OLvm8",
+  apiKey: "AIzaSyAq8t5ggyhLIwIxSwbBezXJ_KW-h2OLvm8",
   authDomain: "apex-prepration-academy.firebaseapp.com",
   projectId: "apex-prepration-academy",
   storageBucket: "apex-prepration-academy.firebasestorage.app",
