@@ -14,6 +14,10 @@ const firebaseConfig = {
   measurementId: "G-H2D097ZX8V"
 };
 
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
 if (!window.firebase) {
   document.querySelector("#app").innerHTML =
     '<section class="card"><h2>Firebase लोड नहीं हुआ</h2><p>Internet connection जाँचें और पेज refresh करें।</p></section>';
