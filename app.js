@@ -382,6 +382,8 @@ auth.onAuthStateChanged(async (firebaseUser) => {
       return;
     }
     const data = snapshot.data() || {};
+     const adminDoc = await db.collection("admins").doc(firebaseUser.uid).get();
+isAdmin = adminDoc.exists;
     state.user = {
       uid: firebaseUser.uid,
       name: data.name || "Student",
