@@ -472,6 +472,10 @@ function renderDashboard() {
   $("#app").querySelectorAll("[data-go]").forEach((button) => {
     button.onclick = () => navigate(button.dataset.go);
   });
+const adminButton = $("#openAdmin");
+if (adminButton) {
+  adminButton.onclick = () => navigate("admin");
+}   
 }
 
 function renderCourses() {
