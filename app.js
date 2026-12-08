@@ -524,9 +524,28 @@ auth.onAuthStateChanged(async (firebaseUser) => {
   }
 });
 
+
 function renderHeader() {
-  return "";
+  return `
+    <header style="background:#092b63;color:white;padding:14px;border-radius:0 0 16px 16px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img src="./apex-logo.png.png"
+             alt="Academy Logo"
+             style="width:55px;height:55px;object-fit:contain;background:white;border-radius:50%;padding:4px;"
+             onerror="this.hidden=true">
+        <div style="flex:1;">
+          <h3 style="margin:0;font-size:17px;">APEX PREPRATION ACADEMY</h3>
+          <p style="margin:5px 0 0;font-size:13px;">KUMAR ANKUR SIR</p>
+        </div>
+        <img src="./teacher_photo.png.png"
+             alt="Kumar Ankur Sir"
+             style="width:55px;height:55px;object-fit:cover;border-radius:50%;border:2px solid white;"
+             onerror="this.hidden=true">
+      </div>
+    </header>
+  `;
 }
+
 
 function renderBottomNav() {
   return "";
