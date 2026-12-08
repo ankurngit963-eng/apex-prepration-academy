@@ -529,7 +529,6 @@ function renderDashboard() {
 
   $("#app").innerHTML = `
     <div class="app-shell">
-      ${renderHeader()}
       <main class="page-content">
         <section class="welcome-card">
           <p class="eyebrow">APEX PREPRATION ACADEMY</p>
@@ -580,7 +579,6 @@ function renderDashboard() {
 
         <button class="logout-btn" id="logoutBtn">Logout</button>
       </main>
-      ${renderBottomNav()}
     </div>
   `;
 
