@@ -190,7 +190,7 @@ function renderLogin() {
         <label for="loginPassword">Password</label>
         <input id="loginPassword" type="password" autocomplete="current-password"
                placeholder="अपना Password लिखें" required>
-        <button class="primary auth-submit" id="loginBtn" type="submit">Login करें</button>
+<button class="primary auth-submit" id="loginBtn" type="button">Login करें</button>
         <p class="auth-switch">नया विद्यार्थी हैं? <a href="#" id="showRegister">Registration करें</a></p>
         <p class="auth-switch"><a href="#" id="forgotPassword">Password भूल गए?</a></p>
       </form>
