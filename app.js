@@ -524,6 +524,14 @@ auth.onAuthStateChanged(async (firebaseUser) => {
   }
 });
 
+function renderHeader() {
+  return "";
+}
+
+function renderBottomNav() {
+  return "";
+}
+
 function renderDashboard() {
   const user = state.user || {};
 
