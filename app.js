@@ -369,6 +369,8 @@ async function registerStudent() {
 }
 
 async function loginStudent() {
+
+async function loginStudent() {
   if (busy) return;
 
   const email = $("#loginEmail").value.trim().toLowerCase();
@@ -383,16 +385,56 @@ async function loginStudent() {
   setButtonLoading("loginBtn", "Login हो रहा है...", "Login करें");
 
   try {
-    await auth.signInWithEmailAndPassword(email, password);
+    const credential = await auth.signInWithEmailAndPassword(email, password);
+    const firebaseUser = credential.user;
+
+    const adminSnapshot = await db.collection("admins")
+      .doc(firebaseUser.uid).get();
+
+    const studentSnapshot = await db.collection("students")
+      .doc(firebaseUser.uid).get();
+
+    isAdmin = adminSnapshot.exists;
+
+    if (!studentSnapshot.exists && !isAdmin) {
+      await auth.signOut();
+      state.user = null;
+      isAdmin = false;
+      authReady = true;
+      render();
+      showToast("Student profile नहीं मिला। Registration करें।");
+      return;
+    }
+
+    const data = studentSnapshot.exists
+      ? (studentSnapshot.data() || {})
+      : {};
+
+    state.user = {
+      uid: firebaseUser.uid,
+      name: data.name || (isAdmin ? "KUMAR ANKUR SIR" : "Student"),
+      mobile: data.mobile || "",
+      email: data.email || firebaseUser.email || "",
+      state: data.state || "",
+      exam: data.exam || ""
+    };
+
+    state.tab = "home";
+    authReady = true;
+
+    render();
     showToast("Login सफल हुआ!");
+
   } catch (error) {
     console.error("Login error:", error);
     showToast(firebaseErrorMessage(error));
+
   } finally {
     busy = false;
     resetButton("loginBtn", "Login करें");
   }
 }
+
 
 async function resetPassword(event) {
   event.preventDefault();
