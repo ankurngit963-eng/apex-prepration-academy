@@ -367,9 +367,6 @@ async function registerStudent() {
     resetButton("registerBtn", "Registration करें");
   }
 }
-
-async function loginStudent() {
-
 async function loginStudent() {
   if (busy) return;
 
