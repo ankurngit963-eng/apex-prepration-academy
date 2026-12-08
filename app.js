@@ -229,10 +229,9 @@ function renderLogin() {
     </section>
   `;
 
-  $("#loginForm").addEventListener("submit", (event) => {
-    event.preventDefault();
-    loginStudent();
-  });
+$("#loginBtn").onclick = () => {
+  loginStudent();
+};
 
   $("#registerForm").addEventListener("submit", (event) => {
     event.preventDefault();
