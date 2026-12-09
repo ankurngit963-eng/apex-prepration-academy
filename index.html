@@ -12,13 +12,30 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <header id="appHeader" class="app-header" hidden>
-    <div class="header-mark">A</div>
-    <div class="header-copy">
-      <strong>APEX PREPRATION ACADEMY</strong>
+
+<header id="appHeader" class="app-header" hidden>
+  <div style="display:flex;align-items:center;gap:12px;width:100%;">
+
+    <img src="./apex-logo.png.png"
+         alt="APEX Logo"
+         style="width:60px;height:60px;object-fit:contain;background:white;border-radius:12px;padding:4px;"
+         onerror="this.hidden=true">
+
+    <div style="flex:1;min-width:0;">
+      <strong style="display:block;font-size:17px;">
+        APEX PREPRATION ACADEMY
+      </strong>
       <small>KUMAR ANKUR SIR</small>
     </div>
-  </header>
+
+    <img src="./teacher_photo.png.png"
+         alt="KUMAR ANKUR SIR"
+         style="width:58px;height:58px;object-fit:cover;border-radius:50%;border:2px solid white;"
+         onerror="this.hidden=true">
+
+  </div>
+</header>
+
 
   <main id="app" aria-live="polite">
     <div class="loading-screen">APEX PREPRATION ACADEMY<br><small>Loading student portal...</small></div>
