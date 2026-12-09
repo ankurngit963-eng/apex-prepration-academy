@@ -1097,3 +1097,25 @@ window.addEventListener("online", () => {
 window.addEventListener("offline", () => {
   showToast("Internet connection उपलब्ध नहीं है।");
 });
+/* APEX LOGO SIZE FIX */
+header .logo,
+.header-logo,
+.app-logo,
+.login-logo,
+.brand-logo {
+  width: 55px !important;
+  height: 55px !important;
+  max-width: 55px !important;
+  object-fit: contain !important;
+}
+
+#app img {
+  max-width: 100%;
+}
+
+.login-screen img,
+.login-card img {
+  width: 75px;
+  height: 75px;
+  object-fit: contain;
+}
