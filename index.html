@@ -1,44 +1,50 @@
+
 <!doctype html>
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
   <meta name="theme-color" content="#092b63">
   <meta name="description" content="APEX PREPRATION ACADEMY - Student Portal by Kumar Ankur Sir">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="application-name" content="APEX Academy">
+
   <title>APEX PREPRATION ACADEMY | Student Portal</title>
+
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="stylesheet" href="./style.css">
 </head>
+
 <body>
 
-<header id="appHeader" class="app-header" hidden>
-  <div style="display:flex;align-items:center;gap:12px;width:100%;">
+  <header id="appHeader" class="app-header" hidden>
+    <div style="display:flex;align-items:center;gap:12px;width:100%;">
+      <img src="./apex-logo.png.png"
+           alt="APEX Logo"
+           style="width:60px;height:60px;object-fit:contain;background:white;border-radius:12px;padding:4px;"
+           onerror="this.hidden=true">
 
-    <img src="./apex-logo.png.png"
-         alt="APEX Logo"
-         style="width:60px;height:60px;object-fit:contain;background:white;border-radius:12px;padding:4px;"
-         onerror="this.hidden=true">
-
-    <div style="flex:1;min-width:0;">
-      <strong style="display:block;font-size:17px;">
-        APEX PREPRATION ACADEMY
-      </strong>
-      <small>KUMAR ANKUR SIR</small>
+      <div style="flex:1;min-width:0;">
+        <strong style="display:block;font-size:17px;">
+          APEX PREPRATION ACADEMY
+        </strong>
+        <small>KUMAR ANKUR SIR</small>
+      </div>
     </div>
-
-    <img src="./teacher_photo.png.png"
-         alt="KUMAR ANKUR SIR"
-         style="width:58px;height:58px;object-fit:cover;border-radius:50%;border:2px solid white;"
-         onerror="this.hidden=true">
-
-  </div>
-</header>
-
+  </header>
 
   <main id="app" aria-live="polite">
-    <div class="loading-screen">APEX PREPRATION ACADEMY<br><small>Loading student portal...</small></div>
+    <div class="loading-screen">
+      APEX PREPRATION ACADEMY
+      <br>
+      <small>Loading student portal...</small>
+    </div>
   </main>
 
   <nav id="nav" class="bottom-nav" aria-label="Student navigation" hidden>
@@ -54,6 +60,23 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
   <script src="./app.js"></script>
+
+  <script>
+    // Register service worker for PWA installation
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .then((registration) => {
+            console.log("APEX PWA Ready:", registration.scope);
+          })
+          .catch((error) => {
+            console.error("PWA registration failed:", error);
+          });
+      });
+    }
+  </script>
+
 </body>
 </html>
