@@ -1,18 +1,27 @@
+
 {
+  "id": "./",
   "name": "APEX PREPRATION ACADEMY",
   "short_name": "APEX Academy",
   "description": "Student learning portal by Kumar Ankur Sir",
+  "lang": "hi",
+  "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f3f6fc",
   "theme_color": "#092b63",
+  "categories": [
+    "education"
+  ],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
