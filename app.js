@@ -320,6 +320,7 @@ async function registerStudent() {
   let createdUser = null;
 
   try {
+    allowAuthSession = true; 
     const credential = await auth.createUserWithEmailAndPassword(email, password);
     createdUser = credential.user;
 
