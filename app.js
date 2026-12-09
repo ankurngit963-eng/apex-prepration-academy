@@ -407,7 +407,14 @@ async function loginStudent() {
       showToast("Student profile नहीं मिला। Registration करें।");
       return;
     }
-
+  if (!allowAuthSession) {
+    state.user = null;
+    isAdmin = false;
+    await auth.signOut();
+    authReady = true;
+    render();
+    return;
+  }
     const data = studentSnapshot.exists
       ? (studentSnapshot.data() || {})
       : {};
