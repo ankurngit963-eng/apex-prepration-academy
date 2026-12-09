@@ -922,3 +922,24 @@ body.dark-mode #nav {
   max-width: 100%;
 }
 
+/* IMPORTANT: hidden header must stay hidden */
+[hidden] {
+  display: none !important;
+}
+
+/* Keep dashboard teacher photo compact */
+.hero-teacher {
+  width: 82px !important;
+  height: 100px !important;
+  max-width: 82px !important;
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
+}
+
+/* Compact dashboard logo */
+.header-brand img {
+  width: 42px !important;
+  height: 42px !important;
+  object-fit: contain !important;
+}
+
