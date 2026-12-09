@@ -890,3 +890,35 @@ body.dark-mode #nav {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* FIX LOGO AND PROFILE PHOTO SIZE */
+
+.brand-logo {
+  width: 42px !important;
+  height: 42px !important;
+  max-width: 42px !important;
+  max-height: 42px !important;
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
+}
+
+.brand-area img {
+  width: 42px !important;
+  height: 42px !important;
+  object-fit: contain !important;
+}
+
+.profile-card img,
+.profile-avatar img {
+  width: 65px !important;
+  height: 65px !important;
+  max-width: 65px !important;
+  max-height: 65px !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+}
+
+#app img {
+  max-width: 100%;
+}
+
