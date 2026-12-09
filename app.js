@@ -76,6 +76,7 @@ let busy = false;
 let isAdmin = false;
 let registrationInProgress = false;
 let authReady = false;
+let allowAuthSession = false;
 let activeQuiz = null;
 let quizTimer = null;
 
